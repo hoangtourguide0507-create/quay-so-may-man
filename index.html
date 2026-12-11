@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quay số may mắn</title>
-<meta name="claude:search" content="Phần mềm quay số may mắn chạy trên trình duyệt để chiếu lên màn hình sự kiện. Người dùng nhập khoảng số hoặc danh sách mã kèm tên, khai báo cơ cấu giải thưởng, tải ảnh nền rồi bấm quay; các ô số chạy như máy slot, dừng lần lượt từng chữ số, có pháo giấy và âm thanh. Có nhiều tông màu sân khấu để chọn (đỏ vàng, xanh hoàng gia, tím, đen vàng gala, hồng cưới, trắng tối giản…) hoặc tự chọn màu, có toàn màn hình, quay nhiều số một lượt, bấm nút Không có người nhận để hủy số và quay lại ngay và sao chép kết quả sang Excel. Còn gọi là lucky draw, bốc thăm trúng thưởng, random number picker.">
+<meta name="claude:search" content="Phần mềm quay số may mắn chạy trên trình duyệt để chiếu lên màn hình sự kiện. Người dùng nhập khoảng số hoặc danh sách mã kèm tên, khai báo cơ cấu giải thưởng, tải ảnh nền rồi bấm quay; các ô số chạy như máy slot, dừng lần lượt từng chữ số, có pháo giấy và âm thanh. Có nhiều tông màu sân khấu để chọn (đỏ vàng, xanh hoàng gia, tím, đen vàng gala, hồng cưới, trắng tối giản…) hoặc tự chọn màu, có toàn màn hình, quay nhiều số một lượt, bấm nút Không có người nhận để hủy số và quay lại ngay, lưu nhiều dự án sự kiện, xuất nhập file dự án và sao chép kết quả sang Excel. Còn gọi là lucky draw, bốc thăm trúng thưởng, random number picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@ h1{margin:0;font-weight:900;font-size:clamp(32px,5vw,64px);line-height:1.05;colo
 <div id="stage">
   <div id="rays"></div><div id="bg"></div><div id="shade"></div>
   <div class="bar">
-    <button id="bRes">Kết quả</button><button id="bSet">Cài đặt</button><button id="bFull">Toàn màn hình</button><button id="bClean">Ẩn thanh công cụ</button>
+    <button id="bPrj">Dự án</button><button id="bRes">Kết quả</button><button id="bSet">Cài đặt</button><button id="bFull">Toàn màn hình</button><button id="bClean">Ẩn thanh công cụ</button>
   </div>
   <main>
     <div><h1 id="title">Quay số may mắn</h1><p id="sub"></p></div>
@@ -128,6 +128,14 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .sw span{display:block;padding:6px 4px;line-height:1.25}
 .sw button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 input[type=color]{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:4px;background:light-dark(#fff,#12070a);cursor:pointer}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ea,#220e11)}
+.plist li>div{flex:1 1 220px}
+.plist b{display:block}
+.plist small{display:block;font-size:13px;opacity:.7}
+.plist li.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tag{font-size:13px;font-weight:700;color:var(--acc);padding:0 8px}
+textarea.sm{min-height:80px}#pBox{margin-top:10px;min-height:100px;font-size:12px}
 #copyBox{margin-top:10px;min-height:160px;font-size:13px}
 #toast{position:fixed;z-index:30;left:50%;top:16px;transform:translate(-50%,calc(-100% - 48px));max-width:min(92vw,560px);background:#1b0a0c;color:#fff4d6;border:1px solid var(--gold);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .3s;text-align:center}
 #toast.on{transform:translate(-50%,0)}
@@ -135,10 +143,28 @@ input[type=color]{width:100%;height:48px;border:1px solid var(--line);border-rad
 </style>
 <aside id="panel" hidden aria-label="Bảng điều khiển">
   <header>
+    <button class="tab" data-t="prj" aria-selected="false">Dự án</button>
     <button class="tab" data-t="set" aria-selected="true">Cài đặt</button>
     <button class="tab" data-t="res" aria-selected="false">Kết quả</button>
     <button id="close" class="btn">Đóng</button>
   </header>
+  <div class="body" id="tPrj" hidden>
+    <fieldset><legend>Dự án đang mở</legend>
+      <label for="pName">Tên dự án (để bạn quản lý, không hiện trên màn hình)</label><input type="text" id="pName">
+      <div class="seg"><button class="btn pri" id="pNew">+ Dự án mới</button><button class="btn" id="pDup">Nhân bản dự án này</button></div>
+      <p class="note">Mọi thay đổi tự lưu ngay. Nhân bản giữ nguyên cài đặt, giải thưởng, tông màu và ảnh nền nhưng chưa có kết quả, tiện cho sự kiện lặp lại.</p>
+    </fieldset>
+    <fieldset><legend>Tất cả dự án</legend><ul id="pList" class="plist"></ul></fieldset>
+    <fieldset><legend>Mang sang máy khác</legend>
+      <p class="note">Dự án lưu trong trình duyệt của máy này. Nếu chuẩn bị ở nhà bằng máy khác, hãy tải file dự án rồi nhập vào máy chạy sự kiện (gửi qua Zalo, email, USB…).</p>
+      <div class="seg"><button class="btn pri" id="pExp">Tải file dự án</button><button class="btn" id="pCopy">Sao chép mã dự án</button><button class="btn" id="pImp">Nhập file dự án</button></div>
+      <input type="file" id="pFile" accept=".json,application/json" hidden>
+      <textarea id="pBox" hidden readonly aria-label="Mã dự án"></textarea>
+      <label for="pPaste">Hoặc dán mã dự án đã sao chép</label><textarea id="pPaste" class="sm" placeholder="Dán mã dự án vào đây…"></textarea>
+      <div class="seg"><button class="btn" id="pPasteGo">Nhập từ mã đã dán</button></div>
+    </fieldset>
+  </div>
+
   <div class="body" id="tSet">
     <fieldset><legend>Chương trình</legend>
       <label for="fTitle">Tiêu đề trên màn hình</label><input type="text" id="fTitle">
@@ -210,11 +236,25 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const DEF={title:'Quay số may mắn',sub:'Year End Party 2026',mode:'range',from:1,to:500,list:'',ex:'',
   prizes:[{n:'Giải Khuyến khích',q:10,k:5,g:'Voucher 500.000đ'},{n:'Giải Ba',q:5,k:1,g:'Tai nghe không dây'},{n:'Giải Nhì',q:3,k:1,g:'Máy lọc không khí'},{n:'Giải Nhất',q:1,k:1,g:'Xe máy điện'},{n:'Giải Đặc biệt',q:1,k:1,g:'Chuyến du lịch Nhật Bản cho 2 người'}],
   dur:5,stop:'seq',rep:false,vd:true,snd:true,dark:35,cur:0,th:{m:'#b3122a',g:'#f7c948'}};
-let S,R=[];
-try{const o=JSON.parse(localStorage.getItem(K)||'null');S={...DEF,...(o&&o.s)};R=(o&&Array.isArray(o.r))?o.r:[]}catch(e){S={...DEF}}
-if(!Array.isArray(S.prizes)||!S.prizes.length)S.prizes=DEF.prizes.map(p=>({...p}));
-S.prizes=S.prizes.map(p=>({...p,id:p.id||uid()}));
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({s:S,r:R}))}catch(e){}};
+let S,R=[],PID,IDX,legacyBg='';
+const KI='luckydraw-index',KP='luckydraw-p-';
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function norms(o){const x={...DEF,...(o&&o.s)};if(!Array.isArray(x.prizes)||!x.prizes.length)x.prizes=DEF.prizes.map(p=>({...p}));x.prizes=x.prizes.map(p=>({...p,id:p.id||uid()}));if(!x.th||!x.th.m)x.th={...DEF.th};x.cur=Math.min(Math.max(0,x.cur|0),x.prizes.length-1);return x}
+IDX=ls.get(KI);
+if(!IDX||!Array.isArray(IDX.list)||!IDX.list.length){
+  const old=ls.get(K),id=uid();
+  IDX={cur:id,list:[{id,name:(old&&old.s&&(old.s.sub||old.s.title))||'Sự kiện đầu tiên',t:Date.now()}]};
+  ls.set(KP+id,old||{s:{},r:[]});ls.set(KI,IDX);
+  try{legacyBg=localStorage.getItem(K+'-bg')||''}catch(e){}
+}
+function loadP(id){const o=ls.get(KP+id);S=norms(o);R=(o&&Array.isArray(o.r))?o.r:[];PID=id;IDX.cur=id;ls.set(KI,IDX)}
+loadP(IDX.list.some(p=>p.id===IDX.cur)?IDX.cur:IDX.list[0].id);
+const save=()=>{ls.set(KP+PID,{s:S,r:R});const p=IDX.list.find(x=>x.id===PID);if(p)p.t=Date.now();ls.set(KI,IDX)};
+const pname=()=>(IDX.list.find(p=>p.id===PID)||{}).name||'';
+/* images live in IndexedDB (much more room than localStorage) */
+const idb=(()=>{let dp;const open=()=>dp=dp||new Promise((ok,no)=>{try{const r=indexedDB.open('luckydraw',1);r.onupgradeneeded=()=>r.result.createObjectStore('bg');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+  const tx=(m,fn)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction('bg',m),q=fn(t.objectStore('bg'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+  return{get:k=>tx('readonly',x=>x.get(k)),set:(k,v)=>tx('readwrite',x=>x.put(v,k)),del:k=>tx('readwrite',x=>x.delete(k))}})();
 
 /* ---------- random & pool ---------- */
 const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n};
@@ -386,17 +426,19 @@ addEventListener('resize',fit);
 /* ---------- panel ---------- */
 function openP(t){$('panel').hidden=false;tab(t)}
 function closeP(){$('panel').hidden=true}
-function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('tSet').hidden=t!=='set';$('tRes').hidden=t!=='res';if(t==='res')renderRes()}
-$('bSet').onclick=()=>openP('set');$('bRes').onclick=()=>openP('res');$('close').onclick=closeP;
+function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('tSet').hidden=t!=='set';$('tRes').hidden=t!=='res';$('tPrj').hidden=t!=='prj';if(t==='res')renderRes();if(t==='prj')renderProj()}
+$('bSet').onclick=()=>openP('set');$('bPrj').onclick=()=>openP('prj');$('bRes').onclick=()=>openP('res');$('close').onclick=closeP;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 function changed(){save();if(st==='idle')idle();renderStage();info();
   $('mRange').hidden=S.mode!=='range';$('mList').hidden=S.mode!=='list';
   $('shade').style.opacity=bgUrl?S.dark/100:0;$('darkV').textContent=S.dark}
-for(const [id,k,num] of [['fTitle','title'],['fSub','sub'],['fFrom','from',1],['fTo','to',1],['fList','list'],['fEx','ex'],['fDur','dur',1],['fDark','dark',1]]){
+const TXT=[['fTitle','title'],['fSub','sub'],['fFrom','from',1],['fTo','to',1],['fList','list'],['fEx','ex'],['fDur','dur',1],['fDark','dark',1]],CHK=[['fRep','rep'],['fVoid','vd'],['fSnd','snd']];
+function fillForm(){for(const [id,k] of TXT)$(id).value=S[k];for(const [id,k] of CHK)$(id).checked=!!S[k];for(const nm of ['mode','stop'])document.querySelectorAll(`input[name=${nm}]`).forEach(r=>r.checked=r.value===S[nm])}
+for(const [id,k,num] of TXT){
   const el=$(id);el.value=S[k];el.addEventListener('input',()=>{S[k]=num?Math.max(0,Math.floor(+el.value)||0):el.value;changed()});
 }
-for(const [id,k] of [['fRep','rep'],['fVoid','vd'],['fSnd','snd']]){const el=$(id);el.checked=!!S[k];el.onchange=()=>{S[k]=el.checked;changed()}}
+for(const [id,k] of CHK){const el=$(id);el.checked=!!S[k];el.onchange=()=>{S[k]=el.checked;changed()}}
 for(const nm of ['mode','stop'])document.querySelectorAll(`input[name=${nm}]`).forEach(r=>{r.checked=r.value===S[nm];r.onchange=()=>{S[nm]=r.value;changed()}});
 
 function info(){
@@ -479,13 +521,13 @@ function loadImg(file){
     const s=Math.min(1,2560/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
     const u=c.toDataURL('image/jpeg',.86);setBg(u);
-    try{localStorage.setItem(K+'-bg',u);toast('Đã đặt ảnh nền.')}catch(e){toast('Đã đặt ảnh nền, nhưng ảnh quá lớn để lưu lại cho lần mở sau.')}
+    idb.set(PID,u).then(()=>toast('Đã đặt ảnh nền.')).catch(()=>toast('Đã đặt ảnh nền, nhưng trình duyệt không cho lưu ảnh cho lần mở sau.'));
   };im.onerror=()=>toast('Không mở được ảnh này.');im.src=fr.result};
   fr.readAsDataURL(file);
 }
 $('bBg').onclick=()=>$('fBg').click();
 $('fBg').onchange=e=>{loadImg(e.target.files[0]);e.target.value=''};
-$('bgDel').onclick=()=>{setBg('');try{localStorage.removeItem(K+'-bg')}catch(e){}};
+$('bgDel').onclick=()=>{setBg('');idb.del(PID).catch(()=>{})};
 const stg=$('stage');
 stg.addEventListener('dragover',e=>{e.preventDefault();stg.classList.add('drag')});
 stg.addEventListener('dragleave',e=>{if(e.target===stg||!stg.contains(e.relatedTarget))stg.classList.remove('drag')});
@@ -510,14 +552,59 @@ $('reset').onclick=()=>{
   delete b.dataset.a;b.textContent='Xóa toàn bộ kết quả';R=[];S.cur=0;save();idle();renderStage();renderRes();info();toast('Đã xóa toàn bộ kết quả.');
 };
 
+/* projects */
+const fdt=t=>new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function renderList(){
+  $('pList').innerHTML=IDX.list.slice().sort((a,b)=>(b.id===PID)-(a.id===PID)||b.t-a.t).map(p=>{
+    const o=p.id===PID?{s:S,r:R}:(ls.get(KP+p.id)||{}),x=o.s||{},r=Array.isArray(o.r)?o.r:[];
+    const tot=(x.prizes||DEF.prizes).reduce((a,z)=>a+(+z.q||0),0),dn=r.filter(z=>!z.v).length,cur=p.id===PID;
+    return `<li data-id="${esc(p.id)}" class="${cur?'cur':''}"><div><b>${esc(p.name)}</b><small>${esc(x.title||DEF.title)} · đã quay ${dn}/${tot} · sửa ${fdt(p.t)}</small></div>${cur?'<span class="tag">Đang mở</span>':'<button class="btn pri" data-o="open">Mở</button>'}<button class="btn danger" data-o="del">Xóa</button></li>`}).join('');
+}
+function renderProj(){$('pName').value=pname();renderList()}
+async function newProj(name,data,bg){const id=uid();IDX.list.push({id,name,t:Date.now()});ls.set(KP+id,data||{s:{},r:[]});ls.set(KI,IDX);if(bg){try{await idb.set(id,bg)}catch(e){}}return id}
+async function openProj(id,msg=true,keep=true){
+  if(st!=='idle'){toast('Đang quay, chờ quay xong rồi chuyển dự án.');return}
+  if(keep)save();loadP(id);last=[];fillForm();renderPz();setBg('');theme();changed();renderRes();renderProj();
+  let u='';try{u=await idb.get(id)||''}catch(e){}
+  if(PID===id)setBg(u);
+  if(msg)toast(`Đã mở dự án “${pname()}”.`);
+}
+function delProj(id){
+  IDX.list=IDX.list.filter(p=>p.id!==id);ls.del(KP+id);idb.del(id).catch(()=>{});ls.set(KI,IDX);
+  if(id!==PID){renderList();toast('Đã xóa dự án.');return}
+  (IDX.list.length?Promise.resolve(IDX.list.slice().sort((a,b)=>b.t-a.t)[0].id):newProj('Sự kiện mới')).then(n=>{openProj(n,false,false);toast('Đã xóa dự án.')});
+}
+$('pName').addEventListener('input',()=>{const p=IDX.list.find(x=>x.id===PID);if(p){p.name=$('pName').value;p.t=Date.now();ls.set(KI,IDX);renderList()}});
+$('pNew').onclick=async()=>{const id=await newProj(`Sự kiện mới ${IDX.list.length+1}`);await openProj(id,false);toast('Đã tạo dự án mới. Đặt tên rồi vào Cài đặt để chuẩn bị.');$('pName').focus();$('pName').select()};
+$('pDup').onclick=async()=>{save();const id=await newProj(pname()+' (bản sao)',{s:JSON.parse(JSON.stringify({...S,cur:0})),r:[]},bgUrl);await openProj(id,false);toast('Đã nhân bản dự án (chưa có kết quả).')};
+$('pList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id;
+  if(b.dataset.o==='open')return openProj(id);
+  if(!b.dataset.a){b.dataset.a=1;b.textContent='Chắc chắn xóa?';setTimeout(()=>{if(b.isConnected){delete b.dataset.a;b.textContent='Xóa'}},3500);return}
+  delProj(id);
+});
+const fname=n=>'quay-so-'+((n||'du-an').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'du-an');
+const pack=()=>JSON.stringify({app:'quay-so-may-man',v:1,name:pname(),s:S,r:R,bg:bgUrl});
+$('pExp').onclick=()=>{save();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download=fname(pname())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Đã tạo file dự án. Nếu không thấy file tải về, hãy dùng Sao chép mã dự án.')}catch(e){toast('Trình duyệt này không cho tải file. Hãy dùng Sao chép mã dự án.')}};
+$('pCopy').onclick=async()=>{save();const t=pack();try{await navigator.clipboard.writeText(t);toast('Đã sao chép mã dự án. Dán vào ô “dán mã” ở máy kia.')}catch(e){const b=$('pBox');b.hidden=false;b.value=t;b.focus();b.select();toast('Đã bôi đen mã dự án, nhấn Ctrl+C (hoặc ⌘+C) để sao chép.')}};
+async function importText(t){
+  let o;try{o=JSON.parse(String(t).trim())}catch(e){toast('Mã hoặc file dự án không hợp lệ.');return}
+  if(!o||typeof o.s!=='object'){toast('Mã hoặc file dự án không hợp lệ.');return}
+  const bg=typeof o.bg==='string'&&o.bg.startsWith('data:image/')?o.bg:'';
+  const id=await newProj(String(o.name||'Dự án nhập').slice(0,120),{s:o.s,r:Array.isArray(o.r)?o.r:[]},bg);
+  await openProj(id,false);$('pPaste').value='';toast(`Đã nhập dự án “${pname()}”.`);
+}
+$('pImp').onclick=()=>$('pFile').click();
+$('pFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importText(await f.text())};
+$('pPasteGo').onclick=()=>{if($('pPaste').value.trim())importText($('pPaste').value);else toast('Hãy dán mã dự án vào ô trước.')};
+
 /* toast */
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3400)}
 
 /* init */
-S.cur=Math.min(Math.max(0,S.cur|0),S.prizes.length-1);
 theme();
-try{const u=localStorage.getItem(K+'-bg');if(u)setBg(u)}catch(e){}
-renderPz();changed();renderRes();
+renderPz();changed();renderRes();renderProj();
+(async()=>{let u='';try{if(legacyBg){await idb.set(PID,legacyBg);ls.del(K+'-bg');u=legacyBg}else u=await idb.get(PID)||''}catch(e){u=legacyBg}setBg(u)})();
 }
 </script>
 </body>

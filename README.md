@@ -13,7 +13,9 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 - Với lượt quay nhiều số: bấm × trên từng số để hủy, rồi quay bổ sung
 - Không trùng giải
 - Sao chép kết quả dạng bảng để dán vào Excel / Google Sheets
-- Cài đặt và kết quả lưu trong trình duyệt (localStorage)
+- Quản lý nhiều dự án sự kiện: tạo mới, đổi tên, nhân bản (giữ cài đặt, bỏ kết quả), xóa, chuyển qua lại; mọi thay đổi tự lưu
+- Mang sang máy khác: tải file dự án (.json) hoặc sao chép mã dự án, rồi nhập ở máy chạy sự kiện (kèm cả ảnh nền và kết quả)
+- Dữ liệu lưu trong trình duyệt của máy đang dùng (cài đặt trong localStorage, ảnh nền trong IndexedDB), chạy được không cần mạng sau khi đã mở trang
 
 ## Phím tắt
 Space: quay / dừng · R: không có người nhận, hủy & quay lại · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
