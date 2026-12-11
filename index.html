@@ -632,7 +632,14 @@ $('pPasteGo').onclick=()=>{if($('pPaste').value.trim())importText($('pPaste').va
 
 /* password lock */
 const PH='4a6d6b0bac5123f7aea65fdcb7f802cc735a734525b12582e57630e181e45ba7',KU='luckydraw-unlock';
-async function hashPw(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('quay-so|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function sha256(str){const by=new TextEncoder().encode(str),K=[],H=[];let n=2,c=0;const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};while(c<64){if(isP(n)){if(c<8)H[c]=(Math.pow(n,1/2)%1*4294967296)|0;K[c++]=(Math.pow(n,1/3)%1*4294967296)|0}n++}
+  const l=by.length,ws=new Array(((l+9+63)>>6)<<4).fill(0);for(let i=0;i<l;i++)ws[i>>2]|=by[i]<<(24-(i%4)*8);ws[l>>2]|=0x80<<(24-(l%4)*8);ws[ws.length-1]=l*8;ws[ws.length-2]=Math.floor(l*8/4294967296);
+  const r=(v,a)=>(v>>>a)|(v<<(32-a)),h=H.slice(),w=new Array(64);
+  for(let j=0;j<ws.length;j+=16){for(let i=0;i<64;i++){if(i<16)w[i]=ws[j+i]|0;else{const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(b,17)^r(b,19)^(b>>>10)))|0}}
+    let[A,B,C,D,E,F,G,Hh]=h;for(let i=0;i<64;i++){const t1=(Hh+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0,t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}
+    h[0]=(h[0]+A)|0;h[1]=(h[1]+B)|0;h[2]=(h[2]+C)|0;h[3]=(h[3]+D)|0;h[4]=(h[4]+E)|0;h[5]=(h[5]+F)|0;h[6]=(h[6]+G)|0;h[7]=(h[7]+Hh)|0}
+  return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+async function hashPw(t){return sha256('quay-so|'+t)}
 function unlockUI(){$('lock').hidden=true;$('lockP').value='';$('lockErr').textContent=''}
 function lockUI(){if(st!=='idle')return toast('Đang quay, chờ quay xong rồi khóa.');try{sessionStorage.removeItem(KU)}catch(e){}closeP();$('lock').hidden=false;$('lockP').focus()}
 try{if(sessionStorage.getItem(KU)===PH)unlockUI();else $('lockP').focus()}catch(e){$('lockP').focus()}
