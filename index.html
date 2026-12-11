@@ -260,7 +260,17 @@ const DEF={title:'Quay số may mắn',sub:'Year End Party 2026',mode:'range',fr
 let S,R=[],PID,IDX,legacyBg='';
 const KI='luckydraw-index',KP='luckydraw-p-';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-function norms(o){const x={...DEF,...(o&&o.s)};if(!Array.isArray(x.prizes)||!x.prizes.length)x.prizes=DEF.prizes.map(p=>({...p}));x.prizes=x.prizes.map(p=>({...p,id:p.id||uid()}));if(!x.th||!x.th.m)x.th={...DEF.th};x.cur=Math.min(Math.max(0,x.cur|0),x.prizes.length-1);return x}
+const str=(v,d='')=>v==null?d:String(v),int=(v,d,mn=0)=>{const n=Math.floor(+v);return Number.isFinite(n)?Math.max(mn,n):d};
+function norms(o){
+  const src=(o&&typeof o.s==='object'&&o.s)||{},x={...DEF,...src};
+  x.title=str(x.title,DEF.title);x.sub=str(x.sub);x.list=str(x.list);x.ex=str(x.ex);
+  x.mode=x.mode==='list'?'list':'range';x.stop=x.stop==='all'?'all':'seq';
+  x.from=int(x.from,DEF.from);x.to=int(x.to,DEF.to);x.dur=int(x.dur,DEF.dur,1);x.dark=Math.min(85,int(x.dark,DEF.dark));
+  for(const k of ['rep','vd','snd'])x[k]=!!x[k];
+  x.prizes=(Array.isArray(src.prizes)?src.prizes:DEF.prizes).filter(p=>p&&typeof p==='object').map(p=>({id:str(p.id)||uid(),n:str(p.n,'Giải'),q:int(p.q,1,1),k:int(p.k,1,1),g:str(p.g)}));
+  x.th=x.th&&typeof x.th==='object'?{m:str(x.th.m,DEF.th.m),g:str(x.th.g,DEF.th.g)}:{...DEF.th};
+  x.cur=Math.max(0,Math.min(int(x.cur,0),x.prizes.length-1));return x}
+const normR=r=>Array.isArray(r)?r.filter(z=>z&&typeof z==='object'&&z.c!=null).map(z=>({id:str(z.id)||uid(),p:str(z.p),c:str(z.c),n:str(z.n),t:+z.t||Date.now(),v:!!z.v})):[];
 IDX=ls.get(KI);
 if(!IDX||!Array.isArray(IDX.list)||!IDX.list.length){
   const old=ls.get(K),id=uid();
@@ -268,9 +278,9 @@ if(!IDX||!Array.isArray(IDX.list)||!IDX.list.length){
   ls.set(KP+id,old||{s:{},r:[]});ls.set(KI,IDX);
   try{legacyBg=localStorage.getItem(K+'-bg')||''}catch(e){}
 }
-function loadP(id){const o=ls.get(KP+id);S=norms(o);R=(o&&Array.isArray(o.r))?o.r:[];PID=id;IDX.cur=id;ls.set(KI,IDX)}
+function loadP(id){const o=ls.get(KP+id);S=norms(o);R=normR(o&&o.r);PID=id;IDX.cur=id;ls.set(KI,IDX)}
 loadP(IDX.list.some(p=>p.id===IDX.cur)?IDX.cur:IDX.list[0].id);
-const save=()=>{ls.set(KP+PID,{s:S,r:R});const p=IDX.list.find(x=>x.id===PID);if(p)p.t=Date.now();ls.set(KI,IDX)};
+let warned=0;const save=()=>{if(!ls.set(KP+PID,{s:S,r:R})&&!warned++)setTimeout(()=>toast('Bộ nhớ trình duyệt đầy, kết quả có thể không được lưu! Hãy xóa bớt dự án cũ.'),0);const p=IDX.list.find(x=>x.id===PID);if(p)p.t=Date.now();ls.set(KI,IDX)};
 const pname=()=>(IDX.list.find(p=>p.id===PID)||{}).name||'';
 /* images live in IndexedDB (much more room than localStorage) */
 const idb=(()=>{let dp;const open=()=>dp=dp||new Promise((ok,no)=>{try{const r=indexedDB.open('luckydraw',1);r.onupgradeneeded=()=>r.result.createObjectStore('bg');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
@@ -338,7 +348,7 @@ function fly(){
 /* ---------- stage ---------- */
 const curP=()=>S.prizes[S.cur];
 const done=id=>R.filter(r=>r.p===id&&!r.v).length;
-let st='idle',spinT=0,tickT=0,stopT=0,rows=[],last=[],redoT=0;
+let st='idle',spinT=0,tickT=0,stopT=0,rows=[],last=[],redoT=0,spinPid='';
 
 function buildReels(k){
   const w=width();
@@ -362,7 +372,8 @@ function renderStage(){
   const sp=$('spin');
   if(st==='idle'){
     sp.disabled=!p||(left<=0&&S.cur>=S.prizes.length-1);
-    sp.textContent=!p?'Quay':left<=0?(S.cur<S.prizes.length-1?'Sang giải tiếp ›':'Đã quay xong'):Math.min(p.k||1,left)>1?`Quay ${Math.min(p.k||1,left)} số`:'Quay';
+    const nk=p?Math.min(p.k||1,left,poolCount()):0;
+    sp.textContent=!p?'Quay':left<=0?(S.cur<S.prizes.length-1?'Sang giải tiếp ›':'Đã quay xong'):nk<=0?'Hết số để quay':nk>1?`Quay ${nk} số`:'Quay';
   }
   const lr=last.length===1&&R.find(r=>r.id===last[0]&&!r.v&&p&&r.p===p.id),rd=$('redo');
   rd.hidden=!(st==='idle'&&lr);
@@ -384,7 +395,7 @@ function start(){
   const w=width(),pc=padCh(),cs=chars();
   rows=[...$('reels').children].map((el,i)=>({el,d:[...el.querySelectorAll('.d')],t:picks[i].c.padStart(w,pc),e:picks[i]}));
   rows.forEach(r=>r.d.forEach(d=>d.classList.add('run')));
-  st='spin';$('spin').textContent='Dừng';renderStage();
+  spinPid=p.id;st='spin';$('spin').textContent='Dừng';renderStage();
   spinT=setInterval(()=>{for(const r of rows)for(const d of r.d)if(d.classList.contains('run'))d.textContent=cs[rnd(cs.length)]},55);
   tickT=setInterval(tick,95);
   stopT=setTimeout(stop,Math.max(1,+S.dur||5)*1000);
@@ -401,8 +412,8 @@ function stop(){
 }
 function finish(){
   clearInterval(spinT);clearInterval(tickT);
-  const p=curP(),t=Date.now();
-  for(const r of rows){r.el.querySelector('.nm').textContent=r.e.n;const id=uid();last.push(id);R.push({id,p:p.id,c:r.e.c,n:r.e.n,t,v:false})}
+  const t=Date.now();
+  for(const r of rows){r.el.querySelector('.nm').textContent=r.e.n;const id=uid();last.push(id);R.push({id,p:spinPid,c:r.e.c,n:r.e.n,t,v:false})}
   save();setTimeout(()=>{fanfare();confetti()},200);
   st='idle';renderStage();renderRes();info();
 }
@@ -419,7 +430,7 @@ function redo(){
   start();
 }
 $('redo').onclick=redo;
-$('spin').onclick=press;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('spin').onclick=()=>{if(!$('panel').hidden)closeP();press()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 document.addEventListener('click',e=>{const b=e.target.closest('#stage button');if(b)b.blur()});
 
 $('won').addEventListener('click',e=>{
@@ -446,8 +457,8 @@ addEventListener('keydown',e=>{
 addEventListener('resize',fit);
 
 /* ---------- panel ---------- */
-function openP(t){$('panel').hidden=false;tab(t)}
-function closeP(){$('panel').hidden=true}
+function openP(t){if(st!=='idle'){toast('Đang quay, chờ quay xong rồi mở bảng điều khiển.');return}$('panel').hidden=false;tab(t)}
+function closeP(){const a=document.activeElement;if(a&&$('panel').contains(a))a.blur();$('panel').hidden=true}
 function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('tSet').hidden=t!=='set';$('tRes').hidden=t!=='res';$('tPrj').hidden=t!=='prj';if(t==='res')renderRes();if(t==='prj')renderProj()}
 $('bSet').onclick=()=>openP('set');$('bPrj').onclick=()=>openP('prj');$('bRes').onclick=()=>openP('res');$('close').onclick=closeP;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -487,7 +498,7 @@ $('pzList').addEventListener('click',e=>{
   else{const j=i+ +o;if(j<0||j>=S.prizes.length)return;[S.prizes[i],S.prizes[j]]=[S.prizes[j],S.prizes[i]]}
   S.cur=Math.max(0,cur?S.prizes.indexOf(cur):0);if(S.cur<0)S.cur=0;renderPz();changed();
 });
-$('addPz').onclick=()=>{S.prizes.push({id:uid(),n:'Giải mới',q:1,k:1,g:''});renderPz();changed();const ins=$('pzList').querySelectorAll('.pzr:last-child input');ins[0]&&ins[0].focus()};
+$('addPz').onclick=()=>{S.prizes.push({id:uid(),n:'Giải mới',q:1,k:1,g:''});if(S.prizes.length===1)S.cur=0;renderPz();changed();const ins=$('pzList').querySelectorAll('.pzr:last-child input');ins[0]&&ins[0].focus()};
 
 /* list import */
 $('bFile').onclick=()=>$('fFile').click();
@@ -499,7 +510,7 @@ $('fFile').onchange=async e=>{
     if(/\.xlsx?$/i.test(f.name)){toast('Đang đọc file Excel…');await loadXLSX();const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false})}
     else rows=(await f.text()).split(/\r?\n/).map(l=>l.split(/\t|,|;/));
     rows=rows.map(r=>(r||[]).map(x=>String(x??'').trim())).filter(r=>r[0]);
-    if(rows.length&&/mã|stt|số|tên|code|name|id/i.test(rows[0][0])&&!/^\d+$/.test(rows[0][0]))rows.shift();
+    if(rows.length>1&&!/\d/.test(rows[0][0])&&/mã|stt|số|tên|code|name|id/i.test(rows[0].join(' ')))rows.shift();
     S.list=rows.map(r=>r[0]+'\t'+r.slice(1).filter(Boolean).join(' ')).join('\n');S.mode='list';
     $('fList').value=S.list;document.querySelector('input[name=mode][value=list]').checked=true;changed();
     toast(`Đã nhập ${entries().length} người.`);
@@ -592,6 +603,7 @@ async function openProj(id,msg=true,keep=true){
   if(msg)toast(`Đã mở dự án “${pname()}”.`);
 }
 function delProj(id){
+  if(st!=='idle'){toast('Đang quay, chờ quay xong rồi xóa.');return}
   IDX.list=IDX.list.filter(p=>p.id!==id);ls.del(KP+id);idb.del(id).catch(()=>{});ls.set(KI,IDX);
   if(id!==PID){renderList();toast('Đã xóa dự án.');return}
   (IDX.list.length?Promise.resolve(IDX.list.slice().sort((a,b)=>b.t-a.t)[0].id):newProj('Sự kiện mới')).then(n=>{openProj(n,false,false);toast('Đã xóa dự án.')});
@@ -622,8 +634,8 @@ $('pCopy').onclick=async()=>{save();const t=pack();try{await navigator.clipboard
 async function importText(t){
   let o;try{o=JSON.parse(String(t).trim())}catch(e){toast('Mã hoặc file dự án không hợp lệ.');return}
   if(!o||typeof o.s!=='object'){toast('Mã hoặc file dự án không hợp lệ.');return}
-  const bg=typeof o.bg==='string'&&o.bg.startsWith('data:image/')?o.bg:'';
-  const id=await newProj(String(o.name||'Dự án nhập').slice(0,120),{s:o.s,r:Array.isArray(o.r)?o.r:[]},bg);
+  const bg=typeof o.bg==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.bg)?o.bg:'';
+  const id=await newProj(String(o.name||'Dự án nhập').slice(0,120),{s:norms(o),r:normR(o.r)},bg);
   await openProj(id,false);$('pPaste').value='';toast(`Đã nhập dự án “${pname()}”.`);
 }
 $('pImp').onclick=()=>$('pFile').click();
@@ -640,8 +652,10 @@ function sha256(str){const by=new TextEncoder().encode(str),K=[],H=[];let n=2,c=
     h[0]=(h[0]+A)|0;h[1]=(h[1]+B)|0;h[2]=(h[2]+C)|0;h[3]=(h[3]+D)|0;h[4]=(h[4]+E)|0;h[5]=(h[5]+F)|0;h[6]=(h[6]+G)|0;h[7]=(h[7]+Hh)|0}
   return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
 async function hashPw(t){return sha256('quay-so|'+t)}
-function unlockUI(){$('lock').hidden=true;$('lockP').value='';$('lockErr').textContent=''}
-function lockUI(){if(st!=='idle')return toast('Đang quay, chờ quay xong rồi khóa.');try{sessionStorage.removeItem(KU)}catch(e){}closeP();$('lock').hidden=false;$('lockP').focus()}
+function inertAll(b){for(const id of ['stage','panel','toast'])$(id).inert=b}
+function unlockUI(){inertAll(false);$('lock').hidden=true;$('lockP').value='';$('lockErr').textContent=''}
+function lockUI(){if(st!=='idle')return toast('Đang quay, chờ quay xong rồi khóa.');try{sessionStorage.removeItem(KU)}catch(e){}closeP();inertAll(true);$('lock').hidden=false;$('lockP').focus()}
+inertAll(true);
 try{if(sessionStorage.getItem(KU)===PH)unlockUI();else $('lockP').focus()}catch(e){$('lockP').focus()}
 $('lockF').addEventListener('submit',async e=>{
   e.preventDefault();
