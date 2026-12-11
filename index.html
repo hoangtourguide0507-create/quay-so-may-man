@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quay số may mắn</title>
-<meta name="claude:search" content="Phần mềm quay số may mắn chạy trên trình duyệt để chiếu lên màn hình sự kiện. Người dùng nhập khoảng số hoặc danh sách mã kèm tên, khai báo cơ cấu giải thưởng, tải ảnh nền rồi bấm quay; các ô số chạy như máy slot, dừng lần lượt từng chữ số, có pháo giấy và âm thanh. Có nhiều tông màu sân khấu để chọn (đỏ vàng, xanh hoàng gia, tím, đen vàng gala, hồng cưới, trắng tối giản…) hoặc tự chọn màu, có toàn màn hình, quay nhiều số một lượt, bấm nút Không có người nhận để hủy số và quay lại ngay, lưu nhiều dự án sự kiện, xuất nhập file dự án và sao chép kết quả sang Excel. Còn gọi là lucky draw, bốc thăm trúng thưởng, random number picker.">
+<meta name="claude:search" content="Phần mềm quay số may mắn chạy trên trình duyệt để chiếu lên màn hình sự kiện. Người dùng nhập khoảng số hoặc danh sách mã kèm tên, khai báo cơ cấu giải thưởng, tải ảnh nền rồi bấm quay; các ô số chạy như máy slot, dừng lần lượt từng chữ số, có pháo giấy và âm thanh. Có nhiều tông màu sân khấu để chọn (đỏ vàng, xanh hoàng gia, tím, đen vàng gala, hồng cưới, trắng tối giản…) hoặc tự chọn màu, có toàn màn hình, quay nhiều số một lượt, bấm nút Không có người nhận để hủy số và quay lại ngay, lưu nhiều dự án sự kiện, xuất nhập file dự án, khóa bằng mật khẩu và sao chép kết quả sang Excel. Còn gọi là lucky draw, bốc thăm trúng thưởng, random number picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +21,27 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+
+<style>
+#lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 90% at 50% 25%,#c8203a,#8e0d1f 45%,#3d0510 90%);color:#fff4d6}
+#lock form{width:min(400px,100%);display:grid;gap:14px;text-align:center;padding:32px 28px;border-radius:22px;background:rgba(0,0,0,.3);border:1px solid rgba(247,201,72,.45)}
+#lock h2{margin:0;font-size:clamp(28px,4vw,38px);line-height:1.1;font-weight:900;color:#f7c948}
+#lock p{margin:0;font-size:15px}
+#lock input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(247,201,72,.6);background:rgba(255,255,255,.95);color:#2a1215;text-align:center}
+#lock button{min-height:52px;border:0;border-radius:999px;background:#f7c948;color:#480712;font-weight:900;font-size:20px}
+#lockErr{min-height:1.4em;color:#ffd0d4;font-weight:600}
+#lock.shake form{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+</style>
+<div id="lock">
+  <form id="lockF" autocomplete="off">
+    <h2>Quay số may mắn</h2>
+    <p>Nhập mật khẩu để mở phần mềm</p>
+    <input type="password" id="lockP" aria-label="Mật khẩu" placeholder="Mật khẩu" autofocus>
+    <button type="submit">Mở khóa</button>
+    <p id="lockErr" role="alert"></p>
+  </form>
+</div>
 
 <style>
 #stage{--c1:#c8203a;--c2:#b3122a;--c3:#500813;--deep:#480712;--gold:#f7c948;--gsh:#a8882f;--t1:#fffbee;--t2:#f6d982;--dig:#480712;--bt:#480712;--txt:#fff4d6;--title:#f7c948;--box:rgba(0,0,0,.28);--bord:#f7c94873;--ray:#f7c94817;--tsh:0 3px 0 rgba(0,0,0,.25);position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;color:var(--txt);background:radial-gradient(120% 90% at 50% 25%,var(--c1) 0%,var(--c2) 38%,var(--c3) 82%);transition:background .4s}
@@ -68,7 +89,7 @@ h1{margin:0;font-weight:900;font-size:clamp(32px,5vw,64px);line-height:1.05;colo
 <div id="stage">
   <div id="rays"></div><div id="bg"></div><div id="shade"></div>
   <div class="bar">
-    <button id="bPrj">Dự án</button><button id="bRes">Kết quả</button><button id="bSet">Cài đặt</button><button id="bFull">Toàn màn hình</button><button id="bClean">Ẩn thanh công cụ</button>
+    <button id="bPrj">Dự án</button><button id="bRes">Kết quả</button><button id="bSet">Cài đặt</button><button id="bFull">Toàn màn hình</button><button id="bClean">Ẩn thanh công cụ</button><button id="bLock">Khóa</button>
   </div>
   <main>
     <div><h1 id="title">Quay số may mắn</h1><p id="sub"></p></div>
@@ -414,6 +435,7 @@ function full(){try{if(document.fullscreenElement)document.exitFullscreen();else
 $('bFull').onclick=full;
 $('bClean').onclick=()=>document.body.classList.toggle('clean');
 addEventListener('keydown',e=>{
+  if(!$('lock').hidden)return;
   if(e.key==='Escape'){closeP();return}
   if(!$('panel').hidden||e.target.closest('input,textarea,select,button'))return;
   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();press()}
@@ -607,6 +629,20 @@ async function importText(t){
 $('pImp').onclick=()=>$('pFile').click();
 $('pFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importText(await f.text())};
 $('pPasteGo').onclick=()=>{if($('pPaste').value.trim())importText($('pPaste').value);else toast('Hãy dán mã dự án vào ô trước.')};
+
+/* password lock */
+const PH='74b311504220ea3c1a58149fee1331a2c11b8235d77e362fedd229e20b8b169e',KU='luckydraw-unlock';
+async function hashPw(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('quay-so|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function unlockUI(){$('lock').hidden=true;$('lockP').value='';$('lockErr').textContent=''}
+function lockUI(){if(st!=='idle')return toast('Đang quay, chờ quay xong rồi khóa.');try{sessionStorage.removeItem(KU)}catch(e){}closeP();$('lock').hidden=false;$('lockP').focus()}
+try{if(sessionStorage.getItem(KU)===PH)unlockUI();else $('lockP').focus()}catch(e){$('lockP').focus()}
+$('lockF').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let h='';try{h=await hashPw($('lockP').value)}catch(err){$('lockErr').textContent='Trình duyệt này không hỗ trợ. Hãy mở bằng Chrome hoặc Edge bản mới.';return}
+  if(h===PH){try{sessionStorage.setItem(KU,PH)}catch(err){}unlockUI();return}
+  $('lockErr').textContent='Sai mật khẩu, thử lại.';$('lockP').select();const l=$('lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');
+});
+$('bLock').onclick=lockUI;
 
 /* toast */
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3400)}

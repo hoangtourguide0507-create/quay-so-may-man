@@ -17,6 +17,9 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 - Mang sang máy khác: tải file dự án (.json) hoặc sao chép mã dự án, rồi nhập ở máy chạy sự kiện (kèm cả ảnh nền và kết quả)
 - Dữ liệu lưu trong trình duyệt của máy đang dùng (cài đặt trong localStorage, ảnh nền trong IndexedDB), chạy được không cần mạng sau khi đã mở trang
 
+## Mật khẩu
+Phần mềm yêu cầu mật khẩu khi mở. Đã mở khóa thì giữ đến khi đóng tab trình duyệt; nút **Khóa** trên thanh công cụ để khóa lại ngay.
+
 ## Phím tắt
 Space: quay / dừng · R: không có người nhận, hủy & quay lại · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
 
