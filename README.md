@@ -6,6 +6,7 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 - Quay theo khoảng số (ví dụ 1–200) hoặc danh sách mã + họ tên (dán từ Excel, nhập .xlsx/.csv)
 - Loại trừ số (`13, 44, 100-120`)
 - Cơ cấu giải thưởng: tên giải, số lượng, quà, số người mỗi lượt quay; sắp xếp thứ tự quay
+- 10 tông màu sân khấu có sẵn (Đỏ may mắn, Xanh hoàng gia, Tím sang trọng, Đen vàng gala, Xanh ngọc, Xanh lá, Cam rực rỡ, Hồng cưới, Xanh pastel, Trắng tối giản) và tự chọn màu chủ đạo / màu nhấn
 - Ảnh nền tùy chọn (chọn file hoặc kéo thả), chỉnh độ tối
 - Hiệu ứng slot dừng từng chữ số, âm thanh, pháo giấy
 - Hủy người vắng mặt để quay bổ sung, không trùng giải
