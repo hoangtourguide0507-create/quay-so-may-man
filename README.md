@@ -9,12 +9,14 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 - 10 tông màu sân khấu có sẵn (Đỏ may mắn, Xanh hoàng gia, Tím sang trọng, Đen vàng gala, Xanh ngọc, Xanh lá, Cam rực rỡ, Hồng cưới, Xanh pastel, Trắng tối giản) và tự chọn màu chủ đạo / màu nhấn
 - Ảnh nền tùy chọn (chọn file hoặc kéo thả), chỉnh độ tối
 - Hiệu ứng slot dừng từng chữ số, âm thanh, pháo giấy
-- Hủy người vắng mặt để quay bổ sung, không trùng giải
+- Không có người nhận: bấm nút (hoặc phím R) hai lần để hủy số vừa quay và quay lại ngay; số bị hủy không được quay lại và hiện công khai trên màn hình
+- Với lượt quay nhiều số: bấm × trên từng số để hủy, rồi quay bổ sung
+- Không trùng giải
 - Sao chép kết quả dạng bảng để dán vào Excel / Google Sheets
 - Cài đặt và kết quả lưu trong trình duyệt (localStorage)
 
 ## Phím tắt
-Space: quay / dừng · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
+Space: quay / dừng · R: không có người nhận, hủy & quay lại · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
 
 ## Chạy
 Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages (Settings → Pages → Deploy from branch `main`).
