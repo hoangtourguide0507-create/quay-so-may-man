@@ -37,7 +37,7 @@ button{cursor:pointer}
   <form id="lockF" autocomplete="off">
     <h2>Quay số may mắn</h2>
     <p>Nhập mật khẩu để mở phần mềm</p>
-    <input type="password" id="lockP" aria-label="Mật khẩu" placeholder="Mật khẩu" autofocus>
+    <input type="password" id="lockP" inputmode="numeric" aria-label="Mật khẩu" placeholder="Mật khẩu" autofocus>
     <button type="submit">Mở khóa</button>
     <p id="lockErr" role="alert"></p>
   </form>
@@ -631,7 +631,7 @@ $('pFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)i
 $('pPasteGo').onclick=()=>{if($('pPaste').value.trim())importText($('pPaste').value);else toast('Hãy dán mã dự án vào ô trước.')};
 
 /* password lock */
-const PH='74b311504220ea3c1a58149fee1331a2c11b8235d77e362fedd229e20b8b169e',KU='luckydraw-unlock';
+const PH='4a6d6b0bac5123f7aea65fdcb7f802cc735a734525b12582e57630e181e45ba7',KU='luckydraw-unlock';
 async function hashPw(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('quay-so|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function unlockUI(){$('lock').hidden=true;$('lockP').value='';$('lockErr').textContent=''}
 function lockUI(){if(st!=='idle')return toast('Đang quay, chờ quay xong rồi khóa.');try{sessionStorage.removeItem(KU)}catch(e){}closeP();$('lock').hidden=false;$('lockP').focus()}
