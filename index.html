@@ -585,7 +585,17 @@ $('pList').addEventListener('click',e=>{
 });
 const fname=n=>'quay-so-'+((n||'du-an').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'du-an');
 const pack=()=>JSON.stringify({app:'quay-so-may-man',v:1,name:pname(),s:S,r:R,bg:bgUrl});
-$('pExp').onclick=()=>{save();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download=fname(pname())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Đã tạo file dự án. Nếu không thấy file tải về, hãy dùng Sao chép mã dự án.')}catch(e){toast('Trình duyệt này không cho tải file. Hãy dùng Sao chép mã dự án.')}};
+let dlP=null;try{if(window.claude&&typeof window.claude.use==='function')dlP=window.claude.use('downloads').catch(()=>null)}catch(e){}
+function blobSave(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('pExp').onclick=async()=>{
+  save();const name=fname(pname())+'.json',text=pack();
+  if(dlP){
+    const dl=await dlP;
+    if(dl){try{await dl.save({filename:name,data:new Blob([text])});toast('Đã lưu file dự án.')}catch(e){const c=e&&e.code;toast(c==='declined'?'Đã hủy tải file.':c==='rate_limited'?'Đang có một yêu cầu tải, thử lại sau giây lát.':'Không tải được file ở đây. Hãy dùng Sao chép mã dự án.')}return}
+    toast('Không tải được file ở đây. Hãy dùng Sao chép mã dự án.');return;
+  }
+  try{blobSave(name,text);toast('Đã tạo file dự án. Nếu không thấy file tải về, hãy dùng Sao chép mã dự án.')}catch(e){toast('Trình duyệt này không cho tải file. Hãy dùng Sao chép mã dự án.')}
+};
 $('pCopy').onclick=async()=>{save();const t=pack();try{await navigator.clipboard.writeText(t);toast('Đã sao chép mã dự án. Dán vào ô “dán mã” ở máy kia.')}catch(e){const b=$('pBox');b.hidden=false;b.value=t;b.focus();b.select();toast('Đã bôi đen mã dự án, nhấn Ctrl+C (hoặc ⌘+C) để sao chép.')}};
 async function importText(t){
   let o;try{o=JSON.parse(String(t).trim())}catch(e){toast('Mã hoặc file dự án không hợp lệ.');return}
