@@ -1,0 +1,19 @@
+# Quay số may mắn
+
+Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiếu lên màn hình sự kiện. Chỉ một file `index.html`, không cần cài đặt.
+
+## Tính năng
+- Quay theo khoảng số (ví dụ 1–200) hoặc danh sách mã + họ tên (dán từ Excel, nhập .xlsx/.csv)
+- Loại trừ số (`13, 44, 100-120`)
+- Cơ cấu giải thưởng: tên giải, số lượng, quà, số người mỗi lượt quay; sắp xếp thứ tự quay
+- Ảnh nền tùy chọn (chọn file hoặc kéo thả), chỉnh độ tối
+- Hiệu ứng slot dừng từng chữ số, âm thanh, pháo giấy
+- Hủy người vắng mặt để quay bổ sung, không trùng giải
+- Sao chép kết quả dạng bảng để dán vào Excel / Google Sheets
+- Cài đặt và kết quả lưu trong trình duyệt (localStorage)
+
+## Phím tắt
+Space: quay / dừng · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
+
+## Chạy
+Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages (Settings → Pages → Deploy from branch `main`).
