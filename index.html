@@ -221,7 +221,6 @@ textarea.sm{min-height:80px}#pBox{margin-top:10px;min-height:100px;font-size:12p
       <div class="seg"><label><input type="radio" name="stop" value="seq"> Dừng từng chữ số (hồi hộp)</label><label><input type="radio" name="stop" value="all"> Dừng cùng lúc</label></div>
       <label class="chk"><input type="checkbox" id="fRep"> Một số có thể trúng nhiều giải</label>
       <label class="chk"><input type="checkbox" id="fVoid"> Số bị hủy (vắng mặt) không được quay lại</label>
-      <label class="chk"><input type="checkbox" id="fSnd"> Âm thanh</label>
     </fieldset>
 
     <fieldset><legend>Tông màu</legend>
@@ -323,8 +322,7 @@ function pickMany(k){
 }
 
 /* ---------- sound ---------- */
-let ac;
-function tone(f,d,ty,v,at=0){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function tone(){} /* âm thanh đã tắt: dùng nhạc riêng của sự kiện */
 const tick=()=>tone(650+rnd(500),.035,'square',.022);
 const ding=()=>tone(1320,.4,'triangle',.15);
 const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i>4?.8:.2,'triangle',.16,i*.13));
@@ -466,7 +464,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 function changed(){save();if(st==='idle')idle();renderStage();info();
   $('mRange').hidden=S.mode!=='range';$('mList').hidden=S.mode!=='list';
   $('shade').style.opacity=bgUrl?S.dark/100:0;$('darkV').textContent=S.dark}
-const TXT=[['fTitle','title'],['fSub','sub'],['fFrom','from',1],['fTo','to',1],['fList','list'],['fEx','ex'],['fDur','dur',1],['fDark','dark',1]],CHK=[['fRep','rep'],['fVoid','vd'],['fSnd','snd']];
+const TXT=[['fTitle','title'],['fSub','sub'],['fFrom','from',1],['fTo','to',1],['fList','list'],['fEx','ex'],['fDur','dur',1],['fDark','dark',1]],CHK=[['fRep','rep'],['fVoid','vd']];
 function fillForm(){for(const [id,k] of TXT)$(id).value=S[k];for(const [id,k] of CHK)$(id).checked=!!S[k];for(const nm of ['mode','stop'])document.querySelectorAll(`input[name=${nm}]`).forEach(r=>r.checked=r.value===S[nm])}
 for(const [id,k,num] of TXT){
   const el=$(id);el.value=S[k];el.addEventListener('input',()=>{S[k]=num?Math.max(0,Math.floor(+el.value)||0):el.value;changed()});

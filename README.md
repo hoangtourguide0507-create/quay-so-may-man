@@ -8,7 +8,7 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 - Cơ cấu giải thưởng: tên giải, số lượng, quà, số người mỗi lượt quay; sắp xếp thứ tự quay
 - 10 tông màu sân khấu có sẵn (Đỏ may mắn, Xanh hoàng gia, Tím sang trọng, Đen vàng gala, Xanh ngọc, Xanh lá, Cam rực rỡ, Hồng cưới, Xanh pastel, Trắng tối giản) và tự chọn màu chủ đạo / màu nhấn
 - Ảnh nền tùy chọn (chọn file hoặc kéo thả), chỉnh độ tối
-- Hiệu ứng slot dừng từng chữ số, âm thanh, pháo giấy
+- Hiệu ứng slot dừng từng chữ số, pháo giấy (không phát âm thanh — dùng nhạc riêng của sự kiện)
 - Không có người nhận: bấm nút (hoặc phím R) hai lần để hủy số vừa quay và quay lại ngay; số bị hủy không được quay lại và hiện công khai trên màn hình
 - Với lượt quay nhiều số: bấm × trên từng số để hủy, rồi quay bổ sung
 - Không trùng giải
