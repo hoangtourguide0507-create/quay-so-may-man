@@ -57,9 +57,13 @@ main>:first-child{margin-top:auto}main>:last-child{margin-bottom:auto}
 main{position:relative;z-index:2;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(10px,2.2vh,26px);padding:0 16px 20px;text-align:center}
 h1{margin:0;font-weight:900;font-size:clamp(32px,5vw,64px);line-height:1.05;color:var(--title);text-shadow:var(--tsh)}
 #sub{margin:6px 0 0;font-size:clamp(16px,1.8vw,24px);font-weight:500}
-.pz{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:10px 28px;border-radius:18px;background:var(--box);border:1px solid var(--bord)}
+.pz{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:min(420px,88vw);max-width:min(900px,92vw);padding:12px 32px 14px;border-radius:18px;background:var(--box);border:1px solid var(--bord)}
 #pzName{font-weight:800;font-size:clamp(22px,3.2vw,42px);line-height:1.15}
-#pzInfo{font-size:clamp(14px,1.4vw,19px)}
+#pzGift{font-weight:700;font-size:clamp(17px,1.9vw,26px);line-height:1.25}
+#pzVal{font-weight:800;font-size:clamp(16px,1.7vw,24px);line-height:1.25;color:var(--title)}
+.pgr{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:clamp(13px,1.1vw,16px);opacity:.85}
+.pbar{width:clamp(90px,12vw,180px);height:6px;border-radius:3px;background:rgba(127,127,127,.3);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:3px;transition:width .5s}
 #reels{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--fs)*.18) calc(var(--fs)*.45);--fs:120px}
 .row{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fs)*.06)}
 .digs{display:flex;gap:calc(var(--fs)*.06)}
@@ -93,7 +97,7 @@ h1{margin:0;font-weight:900;font-size:clamp(32px,5vw,64px);line-height:1.05;colo
   </div>
   <main>
     <div><h1 id="title">Quay số may mắn</h1><p id="sub"></p></div>
-    <div class="pz"><span id="pzName"></span><span id="pzInfo"></span></div>
+    <div class="pz"><span id="pzName"></span><span id="pzGift" hidden></span><span id="pzVal" hidden></span><span class="pgr"><span class="pbar"><i id="pzBar"></i></span><span id="pzInfo"></span></span></div>
     <div id="reels"></div>
     <div class="ctl"><button class="nav" id="prev" aria-label="Giải trước">‹</button><button id="spin">Quay</button><button class="nav" id="next" aria-label="Giải sau">›</button></div>
     <button id="redo" class="redo" hidden></button>
@@ -349,6 +353,7 @@ function fly(){
 }
 
 /* ---------- stage ---------- */
+const money=v=>{v=String(v||'').trim();if(!v)return'';const d=v.replace(/[.,\s]/g,'');return /^\d+$/.test(d)?(+d).toLocaleString('vi-VN')+'đ':v};
 const curP=()=>S.prizes[S.cur];
 const done=id=>R.filter(r=>r.p===id&&!r.v).length;
 let st='idle',spinT=0,tickT=0,stopT=0,rows=[],last=[],redoT=0,spinPid='';
@@ -370,7 +375,10 @@ function renderStage(){
   $('title').textContent=S.title;$('sub').textContent=S.sub;$('sub').hidden=!S.sub;
   const p=curP(),n=p?done(p.id):0,left=p?p.q-n:0;
   $('pzName').textContent=p?p.n:'Chưa có giải';
-  $('pzInfo').textContent=p?[`Đã quay ${n}/${p.q}`,p.g,S.showVal&&p.val?`Trị giá ${p.val}`:''].filter(Boolean).join(' · '):'Mở Cài đặt để thêm giải';
+  $('pzInfo').textContent=p?`Đã quay ${n}/${p.q}`:'Mở Cài đặt để thêm giải';
+  $('pzBar').style.width=p?Math.min(100,n/p.q*100)+'%':'0';$('pzBar').parentElement.hidden=!p;
+  const gv=p?p.g:'',vv=p&&S.showVal?money(p.val):'';
+  $('pzGift').textContent=gv;$('pzGift').hidden=!gv;$('pzVal').textContent=vv?`Trị giá ${vv}`:'';$('pzVal').hidden=!vv;
   $('prev').disabled=S.cur<=0||st!=='idle';$('next').disabled=S.cur>=S.prizes.length-1||st!=='idle';
   const sp=$('spin');
   if(st==='idle'){
@@ -578,11 +586,11 @@ stg.addEventListener('drop',e=>{e.preventDefault();stg.classList.remove('drag');
 const hm=t=>{const d=new Date(t);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
 function renderRes(){
   $('resList').innerHTML=S.prizes.map(p=>{const rs=R.filter(r=>r.p===p.id);
-    return `<section class="grp"><h3>${esc(p.n)}<small>${rs.filter(r=>!r.v).length}/${+p.q}</small></h3>${p.g||p.val?`<p class="note">${esc([p.g,p.val?'Trị giá '+p.val:''].filter(Boolean).join(' · '))}</p>`:''}${rs.length?`<ol>${rs.map(r=>`<li class="${r.v?'void':''}"><b>${esc(r.c)}</b> ${esc(r.n)}<span>${hm(r.t)}${r.v?' · vắng, đã hủy':''}</span></li>`).join('')}</ol>`:'<p class="note">Chưa quay.</p>'}</section>`}).join('');
+    return `<section class="grp"><h3>${esc(p.n)}<small>${rs.filter(r=>!r.v).length}/${+p.q}</small></h3>${p.g||p.val?`<p class="note">${esc([p.g,p.val?'Trị giá '+money(p.val):''].filter(Boolean).join(' · '))}</p>`:''}${rs.length?`<ol>${rs.map(r=>`<li class="${r.v?'void':''}"><b>${esc(r.c)}</b> ${esc(r.n)}<span>${hm(r.t)}${r.v?' · vắng, đã hủy':''}</span></li>`).join('')}</ol>`:'<p class="note">Chưa quay.</p>'}</section>`}).join('');
 }
 $('copy').onclick=async()=>{
   const pz=Object.fromEntries(S.prizes.map(p=>[p.id,p]));
-  const txt=['Giải\tQuà\tGiá trị\tMã số\tHọ tên\tThời gian\tTrạng thái',...R.filter(r=>pz[r.p]).map(r=>[pz[r.p].n,pz[r.p].g,pz[r.p].val,r.c,r.n,new Date(r.t).toLocaleString('vi-VN'),r.v?'Vắng - đã hủy':'Hợp lệ'].map(x=>String(x??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
+  const txt=['Giải\tQuà\tGiá trị\tMã số\tHọ tên\tThời gian\tTrạng thái',...R.filter(r=>pz[r.p]).map(r=>[pz[r.p].n,pz[r.p].g,money(pz[r.p].val),r.c,r.n,new Date(r.t).toLocaleString('vi-VN'),r.v?'Vắng - đã hủy':'Hợp lệ'].map(x=>String(x??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Đã sao chép. Dán vào Excel hoặc Google Sheets.')}
   catch(e){const b=$('copyBox');b.hidden=false;b.value=txt;b.focus();b.select();toast('Đã bôi đen bảng kết quả, nhấn Ctrl+C (hoặc ⌘+C) để sao chép.')}
 };
