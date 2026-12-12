@@ -8,7 +8,7 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 - Cơ cấu giải thưởng: tên giải, số lượng, số người mỗi lượt quay, thời gian quay riêng (giây), quà tặng, giá trị giải (bật/tắt hiện trên màn hình); sắp xếp thứ tự quay
 - 10 tông màu sân khấu có sẵn (Đỏ may mắn, Xanh hoàng gia, Tím sang trọng, Đen vàng gala, Xanh ngọc, Xanh lá, Cam rực rỡ, Hồng cưới, Xanh pastel, Trắng tối giản) và tự chọn màu chủ đạo / màu nhấn
 - Ảnh nền tùy chọn (chọn file hoặc kéo thả), chỉnh độ tối
-- Hiệu ứng slot dừng từng chữ số, pháo giấy (không phát âm thanh — dùng nhạc riêng của sự kiện)
+- Mở từng chữ số chia đều theo thời gian quay (vd 15 giây · 3 chữ số = 5 giây mở 1 số; Space để mở sớm), pháo giấy (không phát âm thanh — dùng nhạc riêng của sự kiện)
 - Không có người nhận: bấm nút (hoặc phím R) hai lần để hủy số vừa quay và quay lại ngay; số bị hủy không được quay lại và hiện công khai trên màn hình
 - Với lượt quay nhiều số: bấm × trên từng số để hủy, rồi quay bổ sung
 - Không trùng giải
@@ -21,7 +21,7 @@ Phần mềm quay số may mắn chạy trên trình duyệt, dùng để chiế
 Phần mềm yêu cầu mật khẩu khi mở. Đã mở khóa thì giữ đến khi đóng tab trình duyệt; nút **Khóa** trên thanh công cụ để khóa lại ngay.
 
 ## Phím tắt
-Space: quay / dừng · R: không có người nhận, hủy & quay lại · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
+Space: quay / mở chữ số tiếp · R: không có người nhận, hủy & quay lại · ← →: đổi giải · F: toàn màn hình · H: ẩn thanh công cụ
 
 ## Chạy
 Mở `index.html` bằng trình duyệt, hoặc bật GitHub Pages (Settings → Pages → Deploy from branch `main`).

@@ -103,7 +103,7 @@ h1{margin:0;font-weight:900;font-size:clamp(32px,5vw,64px);line-height:1.05;colo
     <button id="redo" class="redo" hidden></button>
     <ul id="won" aria-label="Người trúng giải này"></ul>
     <p id="voids" hidden></p>
-    <p class="hint">Phím tắt: Space quay / dừng · R không có người nhận, hủy &amp; quay lại · ← → đổi giải · F toàn màn hình · H ẩn thanh công cụ</p>
+    <p class="hint">Phím tắt: Space quay / mở số tiếp · R không có người nhận, hủy &amp; quay lại · ← → đổi giải · F toàn màn hình · H ẩn thanh công cụ</p>
   </main>
   <canvas id="fx"></canvas>
 </div>
@@ -226,8 +226,8 @@ textarea.sm{min-height:80px}#pBox{margin-top:10px;min-height:100px;font-size:12p
     </fieldset>
 
     <fieldset><legend>Cách quay</legend>
-      <label for="fDur">Thời gian quay mặc định (giây) — dùng cho giải để trống ô “Quay (giây)”. Bấm Dừng hoặc Space để dừng sớm</label><input type="number" id="fDur" min="1" max="120" inputmode="numeric">
-      <div class="seg"><label><input type="radio" name="stop" value="seq"> Dừng từng chữ số (hồi hộp)</label><label><input type="radio" name="stop" value="all"> Dừng cùng lúc</label></div>
+      <label for="fDur">Thời gian quay mặc định (giây) — dùng cho giải để trống ô “Quay (giây)”. Khi mở từng chữ số, thời gian được chia đều: 15 giây với số 3 chữ số thì cứ 5 giây mở 1 số. Bấm Space để mở số tiếp ngay</label><input type="number" id="fDur" min="1" max="120" inputmode="numeric">
+      <div class="seg"><label><input type="radio" name="stop" value="seq"> Mở từng chữ số (chia đều thời gian)</label><label><input type="radio" name="stop" value="all"> Dừng cùng lúc</label></div>
       <label class="chk"><input type="checkbox" id="fRep"> Một số có thể trúng nhiều giải</label>
       <label class="chk"><input type="checkbox" id="fVoid"> Số bị hủy (vắng mặt) không được quay lại</label>
     </fieldset>
@@ -356,7 +356,7 @@ function fly(){
 const money=v=>{v=String(v||'').trim();if(!v)return'';const d=v.replace(/[.,\s]/g,'');return /^\d+$/.test(d)?(+d).toLocaleString('vi-VN')+'đ':v};
 const curP=()=>S.prizes[S.cur];
 const done=id=>R.filter(r=>r.p===id&&!r.v).length;
-let st='idle',spinT=0,tickT=0,stopT=0,rows=[],last=[],redoT=0,spinPid='';
+let st='idle',spinT=0,tickT=0,stopT=0,rows=[],last=[],redoT=0,spinPid='',idx=0,per=0;
 
 function buildReels(k){
   const w=width();
@@ -406,29 +406,39 @@ function start(){
   const w=width(),pc=padCh(),cs=chars();
   rows=[...$('reels').children].map((el,i)=>({el,d:[...el.querySelectorAll('.d')],t:picks[i].c.padStart(w,pc),e:picks[i]}));
   rows.forEach(r=>r.d.forEach(d=>d.classList.add('run')));
-  spinPid=p.id;st='spin';$('spin').textContent='Dừng';renderStage();
+  spinPid=p.id;st='spin';idx=0;$('spin').textContent=S.stop==='seq'?(w>1?'Mở số tiếp':'Mở số'):'Dừng';renderStage();
   spinT=setInterval(()=>{for(const r of rows)for(const d of r.d)if(d.classList.contains('run'))d.textContent=cs[rnd(cs.length)]},55);
   tickT=setInterval(tick,95);
-  stopT=setTimeout(stop,(p.d>0?p.d:Math.max(1,+S.dur||5))*1000);
+  const tot=(p.d>0?p.d:Math.max(1,+S.dur||5))*1000;
+  per=S.stop==='seq'?tot/w:tot;   /* từng chữ số: chia đều tổng thời gian, vd 15 giây · 3 chữ số = 5 giây mở 1 số */
+  stopT=setTimeout(S.stop==='seq'?nextDigit:stop,per);
 }
 function land(c){for(const r of rows){const d=r.d[c];d.classList.remove('run','land');d.textContent=r.t[c];void d.offsetWidth;d.classList.add('land')}}
+function nextDigit(){
+  if(st!=='spin')return;
+  clearTimeout(stopT);
+  const w=rows.length?rows[0].d.length:0;
+  land(idx);ding();idx++;
+  if(idx>=w){st='stopping';finish();return}
+  $('spin').textContent=idx===w-1?'Mở số cuối':'Mở số tiếp';
+  stopT=setTimeout(nextDigit,per);
+}
 function stop(){
   if(st!=='spin')return;
+  if(S.stop==='seq'){nextDigit();return}   /* bấm = mở ngay chữ số tiếp theo */
   st='stopping';clearTimeout(stopT);$('spin').disabled=true;$('spin').textContent='…';
-  const w=width();
-  if(S.stop!=='seq'){for(let c=0;c<w;c++)land(c);ding();finish();return}
-  let c=0;
-  const step=()=>{land(c);ding();c++;if(c>=w){finish();return}setTimeout(step,c===w-1?1600:700)};
-  setTimeout(step,250);
+  const w=rows.length?rows[0].d.length:0;
+  for(let c=0;c<w;c++)land(c);ding();finish();
 }
 function finish(){
-  clearInterval(spinT);clearInterval(tickT);
+  clearInterval(spinT);clearInterval(tickT);clearTimeout(stopT);$('spin').disabled=false;
   const t=Date.now();
   for(const r of rows){r.el.querySelector('.nm').textContent=r.e.n;const id=uid();last.push(id);R.push({id,p:spinPid,c:r.e.c,n:r.e.n,t,v:false})}
-  save();setTimeout(()=>{fanfare();confetti()},200);
+  finT=Date.now();save();setTimeout(()=>{fanfare();confetti()},200);
   st='idle';renderStage();renderRes();info();
 }
-function press(){if(!$('panel').hidden)return;if(st==='idle')start();else if(st==='spin')stop()}
+let finT=0;
+function press(){if(!$('panel').hidden)return;if(st==='idle'){if(Date.now()-finT<1500)return;start()}else if(st==='spin')stop()}   /* 1,5 giây sau khi ra kết quả: bỏ qua bấm nhầm */
 function go(d){if(st!=='idle')return;const n=Math.min(S.prizes.length-1,Math.max(0,S.cur+d));if(n===S.cur)return;S.cur=n;last=[];save();idle();renderStage()}
 
 function redo(){
