@@ -127,12 +127,17 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .btn{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
 .btn.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .btn.danger{color:light-dark(#b3261e,#ff8a80)}
-.pzh,.pzr{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px 112px;gap:6px;align-items:center}
-.pzh{font-size:13px;font-weight:600;opacity:.7;padding:0 9px;margin-top:10px}
-.pzr{padding:8px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:light-dark(#fff8ea,#220e11)}
-.pzr .gift{grid-column:1/-1}
-.ops{display:flex}
-.ops button{flex:1;height:40px;border:0;background:none;border-radius:8px;font-size:17px}
+.pzr{display:grid;gap:10px;padding:10px 14px 14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:light-dark(#fff8ea,#220e11)}
+.pzt{display:flex;align-items:center;gap:10px}
+.pzt b{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;font-size:14px}
+.pzt span{flex:1;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g3,.g2{display:grid;gap:10px}
+.g3{grid-template-columns:minmax(0,1fr) 92px 92px}
+.g2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.pzr label{margin:0;font-size:13px}
+.pzr label i{display:block;font-style:normal;font-weight:600;opacity:.7;margin-bottom:4px}
+.ops{display:flex;gap:2px}
+.ops button{width:40px;height:40px;border:0;background:none;border-radius:8px;font-size:17px}
 .ops button:hover{background:var(--soft)}
 .bgprev{height:150px;border-radius:12px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 25%,#d01a2f,var(--deep) 82%) center/cover;display:grid;place-items:center;color:#fff4d6;font-weight:700;margin-top:6px}
 .grp{margin:22px 0}
@@ -160,7 +165,7 @@ textarea.sm{min-height:80px}#pBox{margin-top:10px;min-height:100px;font-size:12p
 #copyBox{margin-top:10px;min-height:160px;font-size:13px}
 #toast{position:fixed;z-index:30;left:50%;top:16px;transform:translate(-50%,calc(-100% - 48px));max-width:min(92vw,560px);background:#1b0a0c;color:#fff4d6;border:1px solid var(--gold);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .3s;text-align:center}
 #toast.on{transform:translate(-50%,0)}
-@media(max-width:480px){.pzh,.pzr{grid-template-columns:minmax(0,1fr) 60px 60px}.ops{grid-column:1/-1}.pzh span:last-child{display:none}}
+@media(max-width:480px){.g3{grid-template-columns:minmax(0,1fr) 68px 68px}.g2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <aside id="panel" hidden aria-label="Bảng điều khiển">
   <header>
@@ -211,9 +216,9 @@ textarea.sm{min-height:80px}#pBox{margin-top:10px;min-height:100px;font-size:12p
 
     <fieldset><legend>Cơ cấu giải thưởng</legend>
       <p class="note">Quay theo thứ tự từ trên xuống. “Mỗi lượt” là số người ra cùng lúc sau một lần bấm, hợp với giải khuyến khích đông người. Cơ cấu và quà đang là ví dụ, hãy sửa theo chương trình của bạn.</p>
-      <div class="pzh"><span>Tên giải</span><span>Số lượng</span><span>Mỗi lượt</span><span></span></div>
       <div id="pzList"></div>
       <div class="seg"><button class="btn" id="addPz">+ Thêm giải</button></div>
+      <label class="chk"><input type="checkbox" id="fShowVal"> Hiện giá trị giải trên màn hình quay</label>
     </fieldset>
 
     <fieldset><legend>Cách quay</legend>
@@ -255,7 +260,7 @@ const K='luckydraw-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const DEF={title:'Quay số may mắn',sub:'Year End Party 2026',mode:'range',from:1,to:500,list:'',ex:'',
   prizes:[{n:'Giải Khuyến khích',q:10,k:5,g:'Voucher 500.000đ'},{n:'Giải Ba',q:5,k:1,g:'Tai nghe không dây'},{n:'Giải Nhì',q:3,k:1,g:'Máy lọc không khí'},{n:'Giải Nhất',q:1,k:1,g:'Xe máy điện'},{n:'Giải Đặc biệt',q:1,k:1,g:'Chuyến du lịch Nhật Bản cho 2 người'}],
-  dur:5,stop:'seq',rep:false,vd:true,snd:true,dark:35,cur:0,th:{m:'#b3122a',g:'#f7c948'}};
+  dur:5,stop:'seq',rep:false,vd:true,snd:true,showVal:true,dark:35,cur:0,th:{m:'#b3122a',g:'#f7c948'}};
 let S,R=[],PID,IDX,legacyBg='';
 const KI='luckydraw-index',KP='luckydraw-p-';
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -265,8 +270,8 @@ function norms(o){
   x.title=str(x.title,DEF.title);x.sub=str(x.sub);x.list=str(x.list);x.ex=str(x.ex);
   x.mode=x.mode==='list'?'list':'range';x.stop=x.stop==='all'?'all':'seq';
   x.from=int(x.from,DEF.from);x.to=int(x.to,DEF.to);x.dur=int(x.dur,DEF.dur,1);x.dark=Math.min(85,int(x.dark,DEF.dark));
-  for(const k of ['rep','vd','snd'])x[k]=!!x[k];
-  x.prizes=(Array.isArray(src.prizes)?src.prizes:DEF.prizes).filter(p=>p&&typeof p==='object').map(p=>({id:str(p.id)||uid(),n:str(p.n,'Giải'),q:int(p.q,1,1),k:int(p.k,1,1),g:str(p.g)}));
+  for(const k of ['rep','vd','snd','showVal'])x[k]=!!x[k];
+  x.prizes=(Array.isArray(src.prizes)?src.prizes:DEF.prizes).filter(p=>p&&typeof p==='object').map(p=>({id:str(p.id)||uid(),n:str(p.n,'Giải'),q:int(p.q,1,1),k:int(p.k,1,1),g:str(p.g),val:str(p.val)}));
   x.th=x.th&&typeof x.th==='object'?{m:str(x.th.m,DEF.th.m),g:str(x.th.g,DEF.th.g)}:{...DEF.th};
   x.cur=Math.max(0,Math.min(int(x.cur,0),x.prizes.length-1));return x}
 const normR=r=>Array.isArray(r)?r.filter(z=>z&&typeof z==='object'&&z.c!=null).map(z=>({id:str(z.id)||uid(),p:str(z.p),c:str(z.c),n:str(z.n),t:+z.t||Date.now(),v:!!z.v})):[];
@@ -365,7 +370,7 @@ function renderStage(){
   $('title').textContent=S.title;$('sub').textContent=S.sub;$('sub').hidden=!S.sub;
   const p=curP(),n=p?done(p.id):0,left=p?p.q-n:0;
   $('pzName').textContent=p?p.n:'Chưa có giải';
-  $('pzInfo').textContent=p?[`Đã quay ${n}/${p.q}`,p.g].filter(Boolean).join(' · '):'Mở Cài đặt để thêm giải';
+  $('pzInfo').textContent=p?[`Đã quay ${n}/${p.q}`,p.g,S.showVal&&p.val?`Trị giá ${p.val}`:''].filter(Boolean).join(' · '):'Mở Cài đặt để thêm giải';
   $('prev').disabled=S.cur<=0||st!=='idle';$('next').disabled=S.cur>=S.prizes.length-1||st!=='idle';
   const sp=$('spin');
   if(st==='idle'){
@@ -464,7 +469,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 function changed(){save();if(st==='idle')idle();renderStage();info();
   $('mRange').hidden=S.mode!=='range';$('mList').hidden=S.mode!=='list';
   $('shade').style.opacity=bgUrl?S.dark/100:0;$('darkV').textContent=S.dark}
-const TXT=[['fTitle','title'],['fSub','sub'],['fFrom','from',1],['fTo','to',1],['fList','list'],['fEx','ex'],['fDur','dur',1],['fDark','dark',1]],CHK=[['fRep','rep'],['fVoid','vd']];
+const TXT=[['fTitle','title'],['fSub','sub'],['fFrom','from',1],['fTo','to',1],['fList','list'],['fEx','ex'],['fDur','dur',1],['fDark','dark',1]],CHK=[['fRep','rep'],['fVoid','vd'],['fShowVal','showVal']];
 function fillForm(){for(const [id,k] of TXT)$(id).value=S[k];for(const [id,k] of CHK)$(id).checked=!!S[k];for(const nm of ['mode','stop'])document.querySelectorAll(`input[name=${nm}]`).forEach(r=>r.checked=r.value===S[nm])}
 for(const [id,k,num] of TXT){
   const el=$(id);el.value=S[k];el.addEventListener('input',()=>{S[k]=num?Math.max(0,Math.floor(+el.value)||0):el.value;changed()});
@@ -481,14 +486,19 @@ function info(){
 /* prizes */
 function renderPz(){
   $('pzList').innerHTML=S.prizes.map((p,i)=>`<div class="pzr" data-i="${i}">
-    <input type="text" data-f="n" value="${esc(p.n)}" aria-label="Tên giải">
-    <input type="number" data-f="q" min="1" value="${+p.q||1}" aria-label="Số lượng" inputmode="numeric">
-    <input type="number" data-f="k" min="1" value="${+p.k||1}" aria-label="Số người mỗi lượt quay" inputmode="numeric">
-    <div class="ops"><button data-o="-1" aria-label="Đưa lên">↑</button><button data-o="1" aria-label="Đưa xuống">↓</button><button data-o="x" aria-label="Xóa giải">✕</button></div>
-    <input type="text" class="gift" data-f="g" value="${esc(p.g)}" placeholder="Quà tặng (không bắt buộc)" aria-label="Quà tặng">
+    <div class="pzt"><b>${i+1}</b><span>${esc(p.n)}</span><div class="ops"><button data-o="-1" aria-label="Đưa lên">↑</button><button data-o="1" aria-label="Đưa xuống">↓</button><button data-o="x" aria-label="Xóa giải">✕</button></div></div>
+    <div class="g3">
+      <label><i>Tên giải</i><input type="text" data-f="n" value="${esc(p.n)}"></label>
+      <label><i>Số lượng</i><input type="number" data-f="q" min="1" value="${+p.q||1}" inputmode="numeric"></label>
+      <label><i>Mỗi lượt</i><input type="number" data-f="k" min="1" value="${+p.k||1}" inputmode="numeric"></label>
+    </div>
+    <div class="g2">
+      <label><i>Quà tặng</i><input type="text" data-f="g" value="${esc(p.g)}" placeholder="Ví dụ: 01 cặp vé buffet"></label>
+      <label><i>Giá trị</i><input type="text" data-f="val" value="${esc(p.val)}" placeholder="Ví dụ: 2.000.000đ"></label>
+    </div>
   </div>`).join('');
 }
-$('pzList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const p=S.prizes[+e.target.closest('.pzr').dataset.i];p[f]=f==='q'||f==='k'?Math.max(1,Math.floor(+e.target.value)||1):e.target.value;changed()});
+$('pzList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const p=S.prizes[+e.target.closest('.pzr').dataset.i];p[f]=f==='q'||f==='k'?Math.max(1,Math.floor(+e.target.value)||1):e.target.value;if(f==='n')e.target.closest('.pzr').querySelector('.pzt span').textContent=p.n;changed()});
 $('pzList').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||st!=='idle')return;
   const i=+b.closest('.pzr').dataset.i,o=b.dataset.o,cur=S.prizes[S.cur];
@@ -496,7 +506,7 @@ $('pzList').addEventListener('click',e=>{
   else{const j=i+ +o;if(j<0||j>=S.prizes.length)return;[S.prizes[i],S.prizes[j]]=[S.prizes[j],S.prizes[i]]}
   S.cur=Math.max(0,cur?S.prizes.indexOf(cur):0);if(S.cur<0)S.cur=0;renderPz();changed();
 });
-$('addPz').onclick=()=>{S.prizes.push({id:uid(),n:'Giải mới',q:1,k:1,g:''});if(S.prizes.length===1)S.cur=0;renderPz();changed();const ins=$('pzList').querySelectorAll('.pzr:last-child input');ins[0]&&ins[0].focus()};
+$('addPz').onclick=()=>{S.prizes.push({id:uid(),n:'Giải mới',q:1,k:1,g:'',val:''});if(S.prizes.length===1)S.cur=0;renderPz();changed();const ins=$('pzList').querySelectorAll('.pzr:last-child input');ins[0]&&ins[0].focus()};
 
 /* list import */
 $('bFile').onclick=()=>$('fFile').click();
@@ -568,11 +578,11 @@ stg.addEventListener('drop',e=>{e.preventDefault();stg.classList.remove('drag');
 const hm=t=>{const d=new Date(t);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
 function renderRes(){
   $('resList').innerHTML=S.prizes.map(p=>{const rs=R.filter(r=>r.p===p.id);
-    return `<section class="grp"><h3>${esc(p.n)}<small>${rs.filter(r=>!r.v).length}/${+p.q}</small></h3>${p.g?`<p class="note">${esc(p.g)}</p>`:''}${rs.length?`<ol>${rs.map(r=>`<li class="${r.v?'void':''}"><b>${esc(r.c)}</b> ${esc(r.n)}<span>${hm(r.t)}${r.v?' · vắng, đã hủy':''}</span></li>`).join('')}</ol>`:'<p class="note">Chưa quay.</p>'}</section>`}).join('');
+    return `<section class="grp"><h3>${esc(p.n)}<small>${rs.filter(r=>!r.v).length}/${+p.q}</small></h3>${p.g||p.val?`<p class="note">${esc([p.g,p.val?'Trị giá '+p.val:''].filter(Boolean).join(' · '))}</p>`:''}${rs.length?`<ol>${rs.map(r=>`<li class="${r.v?'void':''}"><b>${esc(r.c)}</b> ${esc(r.n)}<span>${hm(r.t)}${r.v?' · vắng, đã hủy':''}</span></li>`).join('')}</ol>`:'<p class="note">Chưa quay.</p>'}</section>`}).join('');
 }
 $('copy').onclick=async()=>{
   const pz=Object.fromEntries(S.prizes.map(p=>[p.id,p]));
-  const txt=['Giải\tQuà\tMã số\tHọ tên\tThời gian\tTrạng thái',...R.filter(r=>pz[r.p]).map(r=>[pz[r.p].n,pz[r.p].g,r.c,r.n,new Date(r.t).toLocaleString('vi-VN'),r.v?'Vắng - đã hủy':'Hợp lệ'].map(x=>String(x??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
+  const txt=['Giải\tQuà\tGiá trị\tMã số\tHọ tên\tThời gian\tTrạng thái',...R.filter(r=>pz[r.p]).map(r=>[pz[r.p].n,pz[r.p].g,pz[r.p].val,r.c,r.n,new Date(r.t).toLocaleString('vi-VN'),r.v?'Vắng - đã hủy':'Hợp lệ'].map(x=>String(x??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Đã sao chép. Dán vào Excel hoặc Google Sheets.')}
   catch(e){const b=$('copyBox');b.hidden=false;b.value=txt;b.focus();b.select();toast('Đã bôi đen bảng kết quả, nhấn Ctrl+C (hoặc ⌘+C) để sao chép.')}
 };
